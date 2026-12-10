@@ -52,9 +52,13 @@
     }
 
     function fillBodyEditor(bodyText) {
+        const pStyle = 'font-family:굴림체;font-size:9pt;color:rgb(0, 0, 0);margin-top:0px;margin-bottom:0px;line-height:1.2;';
         const htmlContent = bodyText
             .split('\n')
-            .map((line) => (line.trim() === '' ? '<br>' : `<div>${line.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`))
+            .map((line) => {
+                const escaped = line.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                return `<p style="${pStyle}">${line.trim() === '' ? '<br />' : escaped}</p>`;
+            })
             .join('');
 
         // 1. 메인 문서의 contenteditable 찾기
