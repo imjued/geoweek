@@ -69,6 +69,25 @@ export default function Dashboard() {
     }
   };
 
+  const ERP_MAIL_URL = 'https://group.geostory.co.kr/#/UD/UDA/UDA0000?specialLnb=Y&moduleCode=UD&menuCode=UDA&pageCode=UDA0140&mailKind=plain';
+
+  const handleOpenErpMail = async () => {
+    const payload = JSON.stringify({
+      __geoweek_erp_mail__: true,
+      to: recipientEmail,
+      subject: emailSubject,
+      body: emailBody,
+    });
+    try {
+      await navigator.clipboard.writeText(payload);
+      setCopiedField('erp');
+      setTimeout(() => setCopiedField(null), 3000);
+    } catch (e) {
+      console.error('Copy failed', e);
+    }
+    window.open(ERP_MAIL_URL, '_blank');
+  };
+
   const [showCalendar, setShowCalendar] = useState(false);
   const [reportDates, setReportDates] = useState<string[]>([]);
   const [calendarMonth, setCalendarMonth] = useState(new Date());
@@ -518,9 +537,19 @@ export default function Dashboard() {
               <Mail size={16} className="text-blue-600" />
               <span>주간보고 메일 발송 도우미 ({displayMonth}월 {displayWeek}주차)</span>
             </h3>
-            <span className="text-xs text-blue-600/80 font-medium">
-              첨부파일명: <code className="bg-white/80 px-2 py-0.5 rounded border border-blue-100 font-mono">{docFileName}</code>
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-blue-600/80 font-medium">
+                첨부파일명: <code className="bg-white/80 px-2 py-0.5 rounded border border-blue-100 font-mono">{docFileName}</code>
+              </span>
+              <button
+                onClick={handleOpenErpMail}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-colors shadow-xs cursor-pointer whitespace-nowrap"
+                title="클립보드에 ERP 자동입력용 데이터를 복사하고 그룹웨어 메일쓰기 창을 엽니다"
+              >
+                {copiedField === 'erp' ? <Check size={14} /> : <Mail size={14} />}
+                <span>{copiedField === 'erp' ? '복사됨 · ERP 열림' : 'ERP 메일쓰기 열기'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
