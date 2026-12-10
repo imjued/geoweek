@@ -21,7 +21,7 @@ type ReportType = 'weekly' | 'monthly';
 export default function ReportsPage() {
     const router = useRouter();
     const [reportType, setReportType] = useState<ReportType>('weekly');
-    const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+    const [selectedDate, setSelectedDate] = useState<Date>(() => addWeeks(new Date(), 1));
     const [items, setItems] = useState<ReportItem[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [copied, setCopied] = useState<boolean>(false);
