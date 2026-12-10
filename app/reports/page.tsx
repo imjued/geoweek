@@ -46,11 +46,36 @@ export default function ReportsPage() {
     const divisionName = items.length > 0 && items[0].division ? items[0].division : '기획실';
     const emailSubject = `[주간보고] ${displayMonth}월 ${displayWeek}주차 주간보고 드립니다`;
     const docFileName = `${reportYear}_${displayMonth}월${displayWeek}주차_${divisionName}_주간보고자료_v1.0.docx`;
+
+    const buildSummaryText = () => {
+        const lines: string[] = [];
+        items.forEach((item) => {
+            if (!item.project && !item.curr_progress && !item.prev_progress) return;
+            const projectName = item.project || '기타 업무';
+            lines.push(`■ ${projectName}`);
+            if (item.curr_progress) {
+                item.curr_progress.split('\n').filter(l => l.trim().length > 0).forEach(line => {
+                    lines.push(`  - ${line.startsWith('-') ? line.slice(1).trim() : line.trim()}`);
+                });
+            } else if (item.prev_progress) {
+                item.prev_progress.split('\n').filter(l => l.trim().length > 0).forEach(line => {
+                    lines.push(`  - (지난주) ${line.startsWith('-') ? line.slice(1).trim() : line.trim()}`);
+                });
+            }
+            if (item.remarks) {
+                lines.push(`  (비고: ${item.remarks})`);
+            }
+            lines.push('');
+        });
+        return lines.join('\n').trim();
+    };
+
+    const summaryText = buildSummaryText();
     const emailBody = `안녕하십니까!! ${senderName}입니다\n\n${
         earlyReason.trim()
             ? `${earlyReason.trim()} '${shortYear}년 ${displayMonth}월 ${displayWeek}주차 주간보고 미리 송부드립니다`
             : `'${shortYear}년 ${displayMonth}월 ${displayWeek}주차 주간보고 송부드립니다`
-    }\n\n감사합니다\n${senderName} 드림`;
+    }${summaryText ? `\n\n${summaryText}` : ''}\n\n감사합니다\n${senderName} 드림`;
 
     const handleCopyEmailField = async (text: string, field: string) => {
         try {
